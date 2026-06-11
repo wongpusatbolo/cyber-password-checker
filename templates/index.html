@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Password Strength Checker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fa-solid fa-shield-halved"></i> Cyber Security Dashboard</h1>
+            <p>Advanced Password Strength Analyzer & Generator</p>
+        </header>
+
+        <div class="dashboard">
+            <!-- Left Column: Checker -->
+            <div class="col-main">
+                <div class="card">
+                    <h2><i class="fa-solid fa-lock"></i> Password Strength Checker</h2>
+                    <div class="input-group">
+                        <input type="password" id="password-input" placeholder="Enter your password...">
+                        <button id="toggle-password" title="Show/Hide Password"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+
+                    <div class="strength-meter">
+                        <div class="score-display">
+                            <span id="score-text">0%</span>
+                            <span id="category-badge" class="badge">None</span>
+                        </div>
+                        <div class="progress-bg">
+                            <div id="progress-bar" class="progress-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="analysis-section">
+                        <h3><i class="fa-solid fa-microscope"></i> Detail Analysis</h3>
+                        <ul class="analysis-list">
+                            <li id="req-length"><i class="fa-solid fa-times text-danger"></i> Panjang password (>8 karakter)</li>
+                            <li id="req-upper"><i class="fa-solid fa-times text-danger"></i> Huruf besar</li>
+                            <li id="req-lower"><i class="fa-solid fa-times text-danger"></i> Huruf kecil</li>
+                            <li id="req-number"><i class="fa-solid fa-times text-danger"></i> Angka</li>
+                            <li id="req-symbol"><i class="fa-solid fa-times text-danger"></i> Simbol</li>
+                            <li id="req-common"><i class="fa-solid fa-check text-success"></i> Tidak termasuk password umum</li>
+                        </ul>
+                        <div class="stats">
+                            <span>Total Karakter: <strong id="char-count" class="text-accent">0</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="crack-time">
+                        <h3><i class="fa-solid fa-clock"></i> Estimasi Waktu Pembobolan</h3>
+                        <p id="crack-time-text" class="time-instantly">Instantly</p>
+                    </div>
+
+                    <div class="recommendations">
+                        <h3><i class="fa-solid fa-lightbulb"></i> Rekomendasi</h3>
+                        <ul id="recommendation-list">
+                            <li>Masukkan password untuk melihat rekomendasi.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Generator & Stats -->
+            <div class="col-side">
+                <div class="card">
+                    <h2><i class="fa-solid fa-key"></i> Password Generator</h2>
+                    <div class="generator-options">
+                        <div class="slider-group">
+                            <label for="gen-length">Panjang: <span id="gen-length-val" class="text-accent">16</span></label>
+                            <input type="range" id="gen-length" min="8" max="64" value="16">
+                        </div>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" id="gen-upper" checked> Uppercase</label>
+                            <label><input type="checkbox" id="gen-lower" checked> Lowercase</label>
+                            <label><input type="checkbox" id="gen-number" checked> Numbers</label>
+                            <label><input type="checkbox" id="gen-symbol" checked> Symbols</label>
+                        </div>
+                        <button id="btn-generate" class="btn-primary">Generate Password</button>
+                        <div class="generated-output">
+                            <input type="text" id="generated-password" readonly placeholder="Generated password...">
+                            <button id="btn-copy" title="Copy Password"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <p id="copy-msg" class="text-success hidden"><i class="fa-solid fa-check-circle"></i> Password copied successfully.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Dashboard Statistik</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Total Check</span>
+                            <span class="stat-value text-accent" id="stat-total">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Lemah</span>
+                            <span class="stat-value text-danger" id="stat-weak">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Kuat</span>
+                            <span class="stat-value text-success" id="stat-strong">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Rata-rata Skor</span>
+                            <span class="stat-value text-warning" id="stat-avg">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fa-solid fa-history"></i> Riwayat (10 Terakhir)</h2>
+                    <ul id="history-list" class="history-list">
+                        <!-- History items appended by JS -->
+                    </ul>
+                    <div class="export-actions">
+                        <button id="btn-export-json" class="btn-secondary"><i class="fa-solid fa-file-code"></i> JSON</button>
+                        <button id="btn-export-txt" class="btn-secondary"><i class="fa-solid fa-file-lines"></i> TXT</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/zxcvbn/4.4.2/zxcvbn.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
